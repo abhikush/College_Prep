@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pathfinder: career routes for high school students</title>
+<meta name="claude:search" content="A career explorer for high school students. Browse careers by interest, see each route from high school through college and graduate school, example colleges and how AI may change the work, and track charts of pay and years of study, top 10 universities and law schools, and a grade-by-grade checklist.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f7f8;--card:#fff;--ink:#132b36;--soft:#4c6470;--line:#c9d9de;--go:#00766c;--mark:#ffd447;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1d24;--card:#172b34;--ink:#eaf3f5;--soft:#a5bcc5;--line:#31505d;--go:#4fd0c1}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1d24;--card:#172b34;--ink:#eaf3f5;--soft:#a5bcc5;--line:#31505d;--go:#4fd0c1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.15;margin:.2em 0 .4em}h1{font-size:clamp(2rem,7vw,3.4rem)}
+section{margin:36px 0}a{color:var(--go)}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--mark);color:#132b36;border-color:var(--mark)}
+:focus-visible{outline:3px solid var(--go)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}input[type=search]{width:100%}
+.split{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+#list{display:grid;gap:6px;max-height:620px;overflow:auto}#list button{text-align:left}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+ol.route{list-style:none;padding:0;margin:18px 0}
+ol.route li{position:relative;padding:0 0 18px 32px}
+ol.route li:before{content:"";position:absolute;left:0;top:4px;width:12px;height:12px;border:4px solid var(--go);border-radius:50%;background:var(--card)}
+ol.route li:not(:last-child):after{content:"";position:absolute;left:8px;top:24px;bottom:-4px;width:4px;background:var(--go)}
+small,.soft{color:var(--soft)}label{display:block;margin:6px 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:700px){.split{grid-template-columns:1fr}#list{max-height:240px}}
+.split{display:block}#list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));max-height:none;margin-bottom:16px}#list button{text-align:center}#list span{display:block;font-size:2.4rem}
+.bar{display:grid;grid-template-columns:minmax(110px,210px) 1fr;gap:8px;align-items:center;margin:6px 0}.track{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg{display:block;height:20px;background:var(--go)}.g{background:var(--mark)}.t{background:var(--soft)}
+.key span{display:inline-block;width:14px;height:14px;margin:0 6px 0 14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+button{min-height:44px}input[type=checkbox]{width:22px;height:22px;vertical-align:middle;margin-right:6px}
+@media(max-width:600px){main{padding:14px}.box{padding:14px}section{margin:28px 0}
+#filters,#grades{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#filters button,#grades button{flex:none}
+#list{grid-template-columns:repeat(2,1fr);max-height:300px}
+.bar{grid-template-columns:1fr;gap:2px;margin:12px 0}
+.two{grid-template-columns:1fr}
+table,tbody,tr,td{display:block}tr:first-child{display:none}td:first-child{font-weight:600;border:0;padding-bottom:0}td{padding:8px 0}}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Pathfinder"><meta name="theme-color" content="#00766c"></head><body><main>
+<h1>Where could you go from here?</h1>
+<p>Pick a career and follow its route from high school to your first job. You don’t have to decide yet. This is for looking around.</p>
+
+<div class="row" id="tabs"></div><div id="t0"><section>
+<input type="search" id="q" placeholder="Search careers, for example nurse or law" aria-label="Search careers">
+<div class="row" id="filters"></div>
+<div class="split"><div id="list"></div><div class="box" id="detail" aria-live="polite"></div></div>
+</section>
+
+<section><h2>💰 Pay scale</h2><p class="soft">National median yearly pay, May 2025. Half earn more, half less. Starting pay is usually lower.</p><div class="box" id="pay"></div></section>
+<section><h2>🎓 Years of study after high school</h2><p class="key"><span class="seg"></span>College or training<span class="seg g"></span>Graduate or professional school<span class="seg t"></span>Residency or supervised training</p><div class="box" id="years"></div><p class="soft">Typical full-time minimums. Many people take longer.</p></section>
+<section><h2>🏆 Top 10 schools</h2><div class="two" id="top"></div><p class="soft">U.S. News rankings: 2027 national universities and 2026 law schools. “=” means a tie. Rank is only one factor; compare cost and fit too.</p></section>
+<section><h2>Your high school plan</h2><p class="soft">Check items off. Your checks stay in this browser.</p>
+<div class="row" id="grades"></div><div class="box" id="plan"></div></section>
+
+<section><h2>Ways into college from a Los Angeles public school</h2>
+<div class="wrap"><table>
+<tr><th>Route</th><th>Good to know</th></tr>
+<tr><td>University of California (UCLA, Berkeley and others)</td><td>Requires A–G courses. UC does not use SAT or ACT scores for admission. Essays and activities matter.</td></tr>
+<tr><td>California State University (Northridge, LA, Long Beach, Cal Poly)</td><td>Also requires A–G courses. Usually costs less than UC.</td></tr>
+<tr><td>Community college, then transfer</td><td>LA community colleges offer lower-cost first two years. Ask about UC and CSU transfer programs.</td></tr>
+<tr><td>Private (USC, LMU, Stanford, Caltech)</td><td>High list price, but financial aid can change the real cost a lot.</td></tr>
+<tr><td>Apprenticeship or trade program</td><td>Earn while you train, for example as an electrician or solar installer.</td></tr>
+</table></div>
+<h3>Paying for it</h3>
+<p>In senior year, file the FAFSA (or the California Dream Act Application) and check the Cal Grant deadline. For new graduate borrowers since July 2026, federal loans are generally capped at $50,000 a year and $200,000 total for professional degrees such as law and medicine, and $20,500 a year and $100,000 total for other graduate degrees.</p></section>
+
+<section><h2>AI and your career</h2>
+<p>AI changes tasks faster than it removes whole jobs, but nobody knows how far it will go. The ratings here are informed judgments, not measurements.</p>
+<p>In any field: learn to check AI’s work, write and speak clearly, build number sense, and get real experience with people.</p></section>
+
+</div>
+<div id="t1" hidden><h2>🗺️ My journey map</h2><p>Choose a career, add your first name if you like, then save the map as a picture.</p>
+<div class="row"><select id="pick" aria-label="Career"></select><input id="who" placeholder="First name (optional)" maxlength="20"><button id="save">Download map</button></div><p id="msg" role="status"></p><div id="map"></div><div id="lawx"><h3>⚖️ From college to a top 5 law school</h3>
+<div class="wrap"><table><tr><th>Law school</th><th>Colleges that often send students</th><th>Median GPA and LSAT</th></tr>
+<tr><td>Stanford</td><td>Stanford, UC Berkeley, UCLA, Ivy League</td><td>3.96, 173</td></tr>
+<tr><td>Yale</td><td>Yale, Harvard, Princeton, top liberal arts colleges</td><td>3.96, 174</td></tr>
+<tr><td>Chicago</td><td>Chicago, Northwestern, Michigan, Illinois</td><td>3.97, 174</td></tr>
+<tr><td>Penn</td><td>Penn, Princeton, Columbia</td><td>3.95, 173</td></tr>
+<tr><td>Virginia</td><td>Virginia colleges, Georgetown, North Carolina, William &amp; Mary</td><td>3.99, 173</td></tr></table></div>
+<p><b>These are patterns, not odds.</b> Big, selective colleges send more students partly because of who enrolls there. A very high GPA and LSAT score from any accredited college can get in. From Los Angeles, UCLA and UC Berkeley are strong, lower-cost choices to consider.</p>
+<h3>Los Angeles programs to check</h3><ul>
+<li><a href="https://www.lls.edu/academics/experientiallearning/clinics/projectfortheinnocent/lpisummerinternships/" target="_blank" rel="noopener">Loyola Project for the Innocent internship</a>: open to high school students, 2027 applications due February 1.</li>
+<li><a href="https://www.aclusocal.org/jobs/legaladvocacy-internships-externships-volunteer-opportunities/" target="_blank" rel="noopener">ACLU SoCal internships</a>: lists high school students; summer 2027 applications close February 19.</li>
+<li><a href="https://www.lacourt.org/newsmedia/uploads/1420266916195926-NR-June92026-JudicialInternshipProgram.pdf" target="_blank" rel="noopener">LA Superior Court judicial internship</a>: has included high school students; check in February 2027.</li>
+<li><a href="https://www.standoutconnect.org/post/60-summer-internships-for-high-school-students" target="_blank" rel="noopener">LA County District Attorney youth volunteer program</a>: age 16+, listed deadline April 15, 2027.</li>
+<li><a href="https://www.nslcleaders.org/youth-leadership-programs/law-advocacy/" target="_blank" rel="noopener">NSLC law program at UCLA</a>: paid, about $3,900–4,600.</li></ul></div></div>
+<div id="t2" hidden><h2>Sources</h2><p>Gathered December 2026. Some figures come from sites that quote BLS or U.S. News, so check the originals before relying on them.</p><ul><li><a href="https://www.bls.gov/ooh/legal/lawyers.htm?view_full=true" target="_blank" rel="noopener">Lawyer pay and growth (BLS)</a></li><li><a href="https://www.bls.gov/ooh/legal/Paralegals-and-legal-assistants.htm" target="_blank" rel="noopener">Paralegals (BLS)</a></li><li><a href="https://www.bls.gov/OOH/business-and-financial/compliance-officers.htm" target="_blank" rel="noopener">Compliance officers (BLS)</a></li><li><a href="https://www.bls.gov/ooh/business-and-financial/accountants-and-Auditors.htm" target="_blank" rel="noopener">Accountants (BLS)</a></li><li><a href="https://www.bls.gov/emp/tables/occupations-most-job-growth.htm" target="_blank" rel="noopener">Marketing analyst pay and growth (BLS)</a></li><li><a href="https://www.bls.gov/news.release/pdf/ocwage.pdf" target="_blank" rel="noopener">Software developer pay (BLS wage report)</a></li><li><a href="https://resumevera.com/guides/fastest-growing-jobs-bls-projections-2035" target="_blank" rel="noopener">Nursing, therapy assistant, data, security, health manager and solar figures (ResumeVera, quoting BLS)</a></li><li><a href="https://uscis.love/en/docs/for-beginners/zarplaty-v-ssha" target="_blank" rel="noopener">Family physician and teacher pay (uscis.love, quoting BLS)</a></li><li><a href="https://wealthvieu.com/salaries/pay-by-job/" target="_blank" rel="noopener">Engineer and psychologist pay (WealthVieu, quoting BLS)</a></li><li><a href="https://www.usnews.com/education/best-colleges/articles/slideshows/us-news-best-national-universities" target="_blank" rel="noopener">Top universities (U.S. News)</a></li><li><a href="https://www.forwardpathway.us/us-colleges-ranking/law-grad" target="_blank" rel="noopener">Top law schools (Forward Pathway, quoting U.S. News)</a></li><li><a href="https://financialaid.usc.edu/OBBBA" target="_blank" rel="noopener">Federal loan limits (USC Financial Aid)</a></li><li><a href="https://ingeniusprep.com/journal/top-law-school-feeder-colleges-what-the-data-shows/" target="_blank" rel="noopener">Law school feeder patterns (InGenius Prep, a consulting firm)</a></li><li><a href="https://www.gyanone.com/best-law-schools-in-the-us/" target="_blank" rel="noopener">Law school GPA and LSAT medians (GyanOne)</a></li><li><a href="https://www.lacourt.org/newsmedia/uploads/1420266916195926-NR-June92026-JudicialInternshipProgram.pdf" target="_blank" rel="noopener">LA Superior Court internship</a></li><li><a href="https://www.lls.edu/academics/experientiallearning/clinics/projectfortheinnocent/lpisummerinternships/" target="_blank" rel="noopener">Loyola Project for the Innocent</a></li><li><a href="https://www.aclusocal.org/jobs/legaladvocacy-internships-externships-volunteer-opportunities/" target="_blank" rel="noopener">ACLU SoCal internships</a></li><li><a href="https://www.standoutconnect.org/post/60-summer-internships-for-high-school-students" target="_blank" rel="noopener">District Attorney program listing (StandOut Connect)</a></li><li><a href="https://www.nslcleaders.org/youth-leadership-programs/law-advocacy/" target="_blank" rel="noopener">NSLC program</a></li></ul>
+<p><b>Not checked against a source:</b> high school steps, college and licensing routes, years of study, admission rules and deadlines, example schools and AI impact ratings. These come from general knowledge and judgment.</p></div>
+<p><small>Pay and growth are U.S. figures from the <a href="https://www.bls.gov/ooh/" target="_blank" rel="noopener">Bureau of Labor Statistics</a> (May 2025 pay, 2025–35 growth), shown only where checked. Physician pay is for family medicine; engineer pay is for mechanical engineers; psychologist pay is for clinical and counseling psychologists. Colleges listed are well-known examples, not a ranking. Confirm requirements and deadlines on each school’s website and with your counselor. Compiled December 2026.</small></p>
+</main>
+<script>
+const R={
+law:["Any major. Political science, history, English, economics and philosophy are common.","Take the LSAT (or GRE where accepted), then 3 years of law school (JD).","Pass the California Bar Exam and moral character review."],
+med:["Pre-med courses in biology, chemistry and physics, in any major. Get clinical hours.","MCAT, then 4 years of medical school.","3–7+ years of residency and a medical license."]};
+const P={l:["Lower","Hands-on or in-person work is hard to automate."],m:["Medium","AI will take over some routine tasks. Judgment and trust still matter."],h:["Higher","Many core tasks can be assisted or automated, so entry-level work may change most."]};
+// name, field, pay/growth, ai, high school, college, graduate, license/start, schools, note
+const C=[
+["Lawyer","Law and policy","$159,670 median, 5% growth","m","Debate, mock trial, heavy reading and writing.",...[R.law[0],R.law[1],R.law[2]],"Law: Stanford, UC Berkeley, UCLA, USC, UC Irvine, UC Davis, LMU Loyola","AI can draft and research, which may change junior lawyer work. Pay varies widely by employer."],
+["Paralegal","Law and policy","$62,890 median, 0% growth","h","Writing, government, computer skills.","Associate’s degree or paralegal certificate.","Not required.","Entry-level job; a good way to test interest in law.","LA community colleges, UCLA Extension","Document review is exposed to automation."],
+["Compliance officer","Law and policy","$80,730 median, 4% growth","m","Government, economics, statistics.","Bachelor’s in business, law-related or a science field.","Optional.","Entry job, then certifications.","CSU Northridge, CSU Long Beach, USC","Checks that organizations follow rules."],
+["Public policy analyst","Law and policy","","m","Government, statistics, community service.","Political science, economics or public policy.","Often a Master of Public Policy.","Internships in city or state government.","UC Berkeley, UCLA, USC",""],
+["Physician","Health","","l","Biology, chemistry, math, volunteering.",R.med[0],R.med[1],R.med[2],"Medical: UCSF, UCLA, Stanford, USC, UC San Diego",""],
+["Nurse practitioner","Health","$132,300 median, 41% growth","l","Biology, chemistry, health volunteering.","Bachelor of Science in Nursing and RN license.","Master’s or doctorate in nursing.","National certification and California approval.","UCLA, UCSF (graduate), CSU Long Beach",""],
+["Physical therapist assistant","Health","$68,380 median, 23% growth","l","Anatomy, sports medicine.","Accredited associate’s degree.","Not required.","Pass the licensing exam.","Accredited community college programs",""],
+["Health services manager","Health","$123,860 median, 24% growth","m","Biology, business, leadership.","Health administration, business or public health.","Often a master’s (MHA or MPH).","Usually after some health care experience.","UCLA, USC, CSU Northridge",""],
+["Software developer","Tech","","h","Computer science, algebra through calculus.","Computer science or software engineering.","Optional.","Portfolio and internships.","Stanford, UC Berkeley, Caltech, UCLA, Cal Poly","AI writes a lot of code. Design and problem solving matter more."],
+["Data scientist","Tech","$120,230 median, 35% growth","m","Statistics, calculus, programming.","Statistics, data science or computer science.","Master’s helps for many roles.","Projects and internships.","UC Berkeley, UCLA, UC San Diego","Fast growth, though AI is reshaping the work."],
+["Information security analyst","Tech","$129,180 median, 21% growth","m","Computer science, cybersecurity clubs.","Cybersecurity or computer science.","Optional.","Certifications plus IT experience.","Cal Poly Pomona, CSU San Bernardino",""],
+["Engineer","Engineering and energy","","m","Physics, calculus, robotics.","Accredited (ABET) engineering degree.","Optional.","FE then PE exam for licensed roles.","Caltech, Stanford, UC Berkeley, UCLA, Cal Poly",""],
+["Solar installer","Engineering and energy","$53,140 median, 37% growth","l","Math, shop, electrical basics.","Trade program or apprenticeship.","Not required.","Safety training; electrical certification helps.","LA Trade-Technical College",""],
+["Accountant","Business","$83,680 median, 5% growth","h","Algebra, statistics, business.","Accounting.","Optional.","CPA exam and experience for CPA.","USC, CSU Northridge, CSU Fullerton","Routine bookkeeping is very exposed; advising less so."],
+["Marketing analyst","Business","$78,760 median, 7% growth","h","Statistics, writing, psychology.","Marketing, economics or statistics.","Optional.","Internships and a portfolio.","USC, CSU Fullerton, UCLA (economics)",""],
+["Teacher","Education and people","","l","Tutoring, mentoring, your favorite subject.","Bachelor’s in your subject or liberal studies.","Teaching credential program.","California teaching credential.","UCLA, CSU Northridge, CSU LA",""],
+["Psychologist","Education and people","","l","Psychology, biology, statistics.","Psychology.","Doctorate (PhD or PsyD) for most psychologists.","Supervised hours and state license.","UCLA, UC Berkeley, Stanford",""],
+["Designer","Arts and media","","h","Art, digital media, a portfolio.","Graphic, product or interaction design.","Optional.","Portfolio and internships.","ArtCenter, CalArts, Otis, CSU Long Beach","AI image tools change production work."]];
+const G={"9th":["Meet your counselor and check your A–G course plan","Try two clubs","Start a list of activities"],
+"10th":["Take a career interest survey","Take the PSAT if offered","Ask three adults about their jobs","Look for a summer program or volunteer role","Ask about dual enrollment at a community college"],
+"11th":["Take challenging courses you can handle","Visit campuses","Find an internship or job","Draft application essays over the summer"],
+"12th":["Submit UC and CSU applications (usually by about December 1)","File the FAFSA or Dream Act Application","Compare aid offers","Commit by the school’s deadline"]};
+// emoji, pay, college, graduate, training
+const V={"Lawyer":["⚖️",159670,4,3],"Paralegal":["📁",62890,2],"Compliance officer":["✅",80730,4],"Public policy analyst":["🏛️",0,4,2],"Physician":["🩺",244180,4,4,3],"Nurse practitioner":["💉",132300,4,2],"Physical therapist assistant":["🦵",68380,2],"Health services manager":["🏥",123860,4,2],"Software developer":["💻",135980,4],"Data scientist":["📊",120230,4],"Information security analyst":["🔐",129180,4],"Engineer":["⚙️",104110,4],"Solar installer":["☀️",53140,1],"Accountant":["🧮",83680,4],"Marketing analyst":["📣",78760,4],"Teacher":["🍎",72040,4,1],"Psychologist":["🧠",100580,4,5,1],"Designer":["🎨",0,4]};
+const yrs=v=>(v[2]||0)+(v[3]||0)+(v[4]||0);
+function bars(box,names,fn){document.getElementById(box).innerHTML=names.map(n=>`<div class="bar"><span>${V[n][0]} ${n}</span><div class="track">${fn(V[n])}</div></div>`).join("")}
+const names=Object.keys(V);
+bars("pay",names.filter(n=>V[n][1]).sort((a,b)=>V[b][1]-V[a][1]),v=>`<i class="seg" style="width:${v[1]/244180*70}%"></i>$${Math.round(v[1]/1000)}k`);
+bars("years",[...names].sort((a,b)=>yrs(V[b])-yrs(V[a])),v=>["","g","t"].map((c,i)=>v[i+2]?`<i class="seg ${c}" style="width:${v[i+2]*7}%;margin-right:-4px"></i>`:"").join("")+`<span style="margin-left:6px">${yrs(v)} yr</span>`);
+const T={"Universities":"1 MIT|2 Princeton|3 Harvard|4 Yale|=5 Caltech|=5 Stanford|7 Pennsylvania|8 Duke|=9 Johns Hopkins|=9 Northwestern","Law schools":"1 Stanford|=2 Chicago|=2 Yale|=4 Pennsylvania|=4 Virginia|6 Harvard|=7 Duke|=7 NYU|=9 Columbia|=9 Michigan|=9 Northwestern"};
+document.getElementById("top").innerHTML=Object.entries(T).map(([k,l])=>`<div class="box"><h3>${k}</h3>${l.split("|").map(x=>`<div>${x.replace(" "," · ")}</div>`).join("")}</div>`).join("");
+const $=i=>document.getElementById(i);
+let field="All",sel=0,grade="10th",done={};
+try{done=JSON.parse(localStorage.getItem("done"))||{}}catch(e){}
+function btn(box,text,on,fn){const b=document.createElement("button");b.textContent=text;b.setAttribute("aria-pressed",on);b.onclick=fn;$(box).append(b)}
+function draw(){
+$("filters").innerHTML="";["All",...new Set(C.map(c=>c[1]))].forEach(f=>btn("filters",f,f===field,()=>{field=f;const i=C.findIndex(c=>f==="All"||c[1]===f);sel=i;draw()}));
+const q=$("q").value.toLowerCase();
+const m=C.map((c,i)=>i).filter(i=>(field==="All"||C[i][1]===field)&&(C[i][0]+C[i][1]).toLowerCase().includes(q));
+if(m.length&&!m.includes(sel))sel=m[0];
+$("list").innerHTML=m.length?"":"<p>No match. Try a shorter word or choose All.</p>";
+m.forEach(i=>{btn("list",C[i][0],i===sel,()=>{sel=i;draw();if(matchMedia("(max-width:600px)").matches)$("detail").scrollIntoView()});const s=document.createElement("span");s.textContent=V[C[i][0]][0];$("list").lastChild.prepend(s)});
+const [n,f,pay,ai,hs,ug,gr,lic,sch,note]=C[sel];
+$("detail").innerHTML=`<h2>${V[n][0]} ${n}</h2><p><b>${yrs(V[n])} years</b> after high school</p><p class="soft">${pay||(V[n][1]?"$"+V[n][1].toLocaleString("en-US")+" median":0)||'<a href="https://www.bls.gov/ooh/" target="_blank" rel="noopener">Look up pay and outlook at BLS</a>'}</p>
+<ol class="route"><li><b>🏫 High school</b><br>${hs}</li><li><b>📚 College or training</b><br>${ug}</li><li><b>🎓 Graduate school</b><br>${gr}</li><li><b>💼 License and first job</b><br>${lic}</li></ol>
+<p><b>Schools to explore:</b> ${sch}</p><p><b>AI impact: ${P[ai][0]}.</b> ${P[ai][1]} ${note}</p>`}
+function plan(){
+$("grades").innerHTML="";Object.keys(G).forEach(g=>btn("grades",g+" grade",g===grade,()=>{grade=g;plan()}));
+$("plan").innerHTML="";G[grade].forEach(t=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=!!done[t];c.onchange=()=>{done[t]=c.checked;try{localStorage.setItem("done",JSON.stringify(done))}catch(e){}};l.append(c," "+t);$("plan").append(l)})}
+const x=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function wrap(t,px,py){let lines=[""];t.split(" ").forEach(w=>{const i=lines.length-1;if((lines[i]+" "+w).length>34)lines.push(w);else lines[i]=(lines[i]+" "+w).trim()});return lines.slice(0,4).map((l,i)=>`<text x="${px}" y="${py+i*21}" font-size="17" fill="#132b36">${x(l)}</text>`).join("")}
+// per field: clubs, volunteering, summer, job or internship
+const A={"Law and policy":["debate, mock trial, student government","legal aid, voter registration, teen court","law or government summer program","court, law office or city council internship"],
+"Health":["HOSA or health club","hospital, clinic or senior center","health science summer program","CPR certificate; care or pharmacy job"],
+"Tech":["coding or robotics club","teach coding, help with tech","coding camp or your own app","tech internship or freelance project"],
+"Engineering and energy":["robotics or engineering club","repair or build community projects","engineering or trade program","shop, lab or solar company experience"],
+"Business":["DECA or FBLA","manage money or outreach for a nonprofit","business summer program","retail or office job"],
+"Education and people":["peer mentoring","tutor or coach younger kids","camp counselor","after-school program job"],
+"Arts and media":["art, yearbook or film club","design for a local nonprofit","art program; build a portfolio","paid design or media project"]};
+function plan4(f){const [c,v,m,j]=A[f];return [["🌱 9th grade",`Explore ${c}. Protect your grades.`],["🚩 10th grade",`Join ${c}. Volunteer: ${v}.`],["⭐ 11th grade",`Lead in a club. Summer: ${m}. Job: ${j}.`],["📝 12th grade","Apply by deadlines, write essays, file aid forms, keep grades up."]]}
+function map(){const [n,,,,hs,ug,gr,lic]=C[sel],v=V[n],who=$("who").value.trim();
+const isLaw=n==="Lawyer",f=C[sel][1];
+const stops=[...plan4(f),["📚 College",isLaw?"High GPA, pre-law club, legal internship, research. LSAT junior or senior year.":ug],["🎓 Graduate school",isLaw?"Law school (JD), summer legal jobs, then the bar exam.":gr],["🏆 "+n,lic]];
+let road="M110 170";for(let i=1;i<stops.length;i++){const a=i%2?110:490,b=i%2?490:110,y=170+(i-1)*190;road+=` C${a} ${y+100} ${b} ${y+90} ${b} ${y+190}`}
+$("lawx").hidden=!isLaw;
+let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1460" width="600" height="1460" font-family="sans-serif"><rect width="600" height="1460" fill="#e8f4ec"/><text x="30" y="55" font-size="28" font-weight="bold" fill="#132b36">${x(who?who+"’s":"My")} journey map</text><text x="30" y="90" font-size="19" fill="#132b36">${v[0]} ${x(n)}: ${yrs(v)} years after high school</text><path d="${road}" fill="none" stroke="#4c6470" stroke-width="30" stroke-linecap="round"/><path d="${road}" fill="none" stroke="#ffd447" stroke-width="3" stroke-dasharray="12 10"/>`;
+["🌳","🌲","⛰️","🌳"].forEach((t,i)=>o+=`<text x="${i%2?60:500}" y="${250+i*190}" font-size="42">${t}</text>`);
+stops.forEach(([h,t],i)=>{const cx=i%2?490:110,cy=170+i*190,bx=i%2?60:190;o+=`<circle cx="${cx}" cy="${cy}" r="24" fill="#00766c" stroke="#fff" stroke-width="5"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="20" fill="#fff">${i+1}</text><rect x="${bx}" y="${cy-45}" width="350" height="125" rx="14" fill="#fff" stroke="#00766c"/><text x="${bx+14}" y="${cy-18}" font-size="19" font-weight="bold" fill="#00766c">${x(h)}</text>${wrap(t,bx+14,cy+8)}`});
+$("map").innerHTML=o+"</svg>";const g=$("map").firstChild;g.style.cssText="width:100%;max-width:600px;height:auto";$("pick").value=sel}
+C.forEach((c,i)=>$("pick").add(new Option(c[0],i)));
+$("pick").onchange=e=>{sel=+e.target.value;field="All";draw();map()};$("who").oninput=map;
+let dl=null;if(window.claude&&claude.use)claude.use("downloads").then(d=>dl=d);
+$("save").onclick=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1200;c.height=2920;c.getContext("2d").drawImage(img,0,0,1200,2920);c.toBlob(async b=>{const f="my-journey-map.png";try{const sf=new File([b],f,{type:"image/png"});if(!dl&&matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[sf]}))await navigator.share({files:[sf]});else if(dl)await dl.save({filename:f,data:b});else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f;a.click()}$("msg").textContent=""}catch(e){$("msg").textContent="The map was not saved. Try again, or take a screenshot."}})};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString($("map").firstChild))};
+let tab=0;function tabs(){$("tabs").innerHTML="";["Explore","My journey map","Sources"].forEach((t,i)=>{btn("tabs",t,i===tab,()=>{tab=i;tabs()});$("t"+i).hidden=i!==tab});if(tab===1)map()}tabs();
+$("q").oninput=draw;draw();plan();
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
